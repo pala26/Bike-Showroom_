@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pala Bikes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            /* Ensure your image is named 'background.jpg' and is in the same folder */
+            /* IMPORTANT: The background image 'backgrounddd.jpg' MUST be in the same folder for this line to work */
+            background-image: url('backgrounddd.jpg'); 
+            background-size: cover; 
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* Styling for a subtle background shadow/border around content boxes */
+        .content-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Dropdown Menu Styling */
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            width: 180px;
+            background-color: #1f2937;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            z-index: 60;
+        }
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            display: block;
+            color: white;
+            font-size: 0.9rem;
+            text-align: left;
+            transition: background-color 0.2s;
+        }
+        .dropdown-item:hover {
+            background-color: #374151;
+        }
+        /* Style for disabled buttons */
+        .arrow-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        /* Modal Backdrop */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body class="text-gray-800" onload="checkAuthState(); renderProducts();">
+
+    <header class="bg-gray-900 bg-opacity-80 text-white shadow-lg sticky top-0 z-50">
+        <nav class="container mx-auto p-4 flex justify-between items-center">
+            <a href="#" class="text-3xl font-bold text-yellow-400">PalaBikes</a>
+            <ul class="flex space-x-6 md:space-x-8 lg:space-x-10 text-lg">
+                <li><a href="#home" class="hover:text-yellow-400 transition-colors duration-300">Home</a></li>
+                <li><a href="#products" class="hover:text-yellow-400 transition-colors duration-300">Products</a></li>
+                <li><a href="#about" class="hover:text-yellow-400 transition-colors duration-300">About</a></li>
+                
+                <li id="auth-nav-link" class="relative">
+                    </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-6 md:p-8 lg:p-12 my-8">
+
+        <section id="home" class="content-box min-h-[80vh] flex items-center justify-center text-center p-8 mb-8">
+            <div>
+                <img src="https://placehold.co/150x150/fde047/1f2937?text=Pala+Bikes" alt="Pala Bikes Logo" class="mx-auto mb-6 w-32 h-32 md:w-48 md:h-48 rounded-full shadow-lg">
+                <h1 class="text-5xl md:text-7xl font-extrabold text-gray-900 drop-shadow-lg">
+                    Discover Your Ride.
+                </h1>
+                <p class="text-xl md:text-2xl mt-4 max-w-2xl mx-auto text-gray-700">
+                    Explore our collection of the finest bikes, crafted for performance, style, and adventure.
+                </p>
+                <a href="#products" class="mt-8 inline-block px-8 py-3 bg-yellow-400 text-gray-900 font-bold rounded-full shadow-lg hover:bg-yellow-500 transition-transform transform hover:scale-105">
+                    View Products
+                </a>
+            </div>
+        </section>
+
+        <section id="products" class="content-box py-16 p-8 mb-8">
+            <h2 class="text-4xl font-bold text-center text-gray-900 mb-12">Our Bikes</h2>
+            
+            <div id="product-carousel" class="flex flex-col items-center">
+                </div>
+        </section>
+
+        <section id="saved-bikes" class="content-box py-16 p-8 mb-8 hidden">
+            <h2 class="text-4xl font-bold text-center text-gray-900 mb-12">💖 My Saved Bikes</h2>
+            <div id="saved-bikes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <p id="no-saved-bikes-message" class="col-span-full text-center text-xl text-gray-500">You haven't saved any bikes yet. Go explore!</p>
+            </div>
+        </section>
+
+        <section id="my-bike" class="content-box py-16 p-8 mb-8 hidden">
+            <h2 class="text-4xl font-bold text-center text-gray-900 mb-12">🏍️ My Booked Bike</h2>
+            <div id="my-bike-details" class="max-w-xl mx-auto text-center p-6 border border-gray-200 rounded-lg">
+                </div>
+        </section>
+
+        <section id="help-support" class="content-box py-16 p-8 mb-8 hidden">
+            <h2 class="text-4xl font-bold text-center text-gray-900 mb-8">Help & Support</h2>
+            <div class="max-w-md mx-auto p-8 bg-gray-50 rounded-lg shadow-inner text-center">
+                <p class="text-xl font-semibold text-gray-800 mb-4">Contact the PalaBikes Team</p>
+                <div class="flex items-center justify-center space-x-4 mb-4">
+                    <a href="tel:6381126170" class="flex items-center space-x-2 text-gray-700 hover:text-yellow-500 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        <span class="text-lg font-mono">1234567891</span>
+                    </a>
+                </div>
+                <div class="flex items-center justify-center space-x-4">
+                    <a href="https://www.instagram.com/simply_pala_" target="_blank" class="flex items-center space-x-2 text-gray-700 hover:text-yellow-500 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8a4 4 0 10-8 0 4 4 0 008 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 01-9-9 9 9 0 019-9 9 9 0 019 9 9 9 0 01-9 9z"></path><circle cx="16.5" cy="7.5" r="1.5" fill="currentColor"></circle></svg>
+                        <span class="text-lg">@simply_pala_</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-profile" class="content-box py-16 p-8 mb-8 hidden">
+            <h2 class="text-4xl font-bold text-center text-gray-900 mb-8">👤 View Profile</h2>
+            <div id="profile-details" class="max-w-md mx-auto p-8 bg-gray-50 rounded-lg shadow-inner space-y-4">
+                <p class="text-xl font-semibold text-gray-800">Account Details</p>
+                <div class="border-t border-gray-200 pt-4">
+                    <p class="text-gray-600 font-medium">Username (Email): <span id="profile-username" class="font-bold text-gray-900"></span></p>
+                    <p class="text-gray-600 font-medium">Password: <span class="font-bold text-gray-900">********</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="content-box py-16 p-8 mb-8">
+            <h2 class="text-4xl font-bold text-center text-gray-900 mb-8">About Us</h2>
+            <div class="max-w-3xl mx-auto text-center text-gray-700 space-y-4 text-lg">
+                <p>Welcome to Pala Bikes, your premier destination for high-quality bicycles. Since our founding in 2020, we have been dedicated to providing cycling enthusiasts with the best bikes for every type of rider. We believe in the power of a great ride to transform your day, your commute, and your life.</p>
+                <p>Our mission is to bring exceptional bikes, parts, and accessories to our community. We are passionate about cycling and committed to helping you find the perfect bike that matches your unique style and needs.</p>
+            </div>
+        </section>
+
+        <section id="login" class="py-16">
+            <h2 class="text-4xl font-bold text-center text-white mb-8 drop-shadow-lg">Account Access</h2>
+            <div class="max-w-md mx-auto p-8 content-box">
+                <div id="login-message" class="text-center text-sm mb-4 text-red-500 font-medium"></div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <h3 class="text-2xl font-semibold text-center text-gray-900 mb-6">Log In</h3>
+                    
+                    <div class="mb-4">
+                        <label for="username" class="block text-gray-700 font-semibold mb-2">Username (Email)</label>
+                        <input type="email" id="username" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter your email" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-gray-700 font-semibold mb-2">Password</label>
+                        <input type="password" id="password" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="w-full px-4 py-3 bg-gray-900 text-white font-bold rounded-full shadow-lg hover:bg-gray-800 transition-colors duration-300">
+                        Log In
+                    </button>
+                    
+                    <p class="text-center text-sm pt-2">
+                        Don't have an account? 
+                        <a href="#" onclick="toggleForm(event, 'register')" class="text-yellow-500 hover:underline font-bold">Sign up now</a>
+                    </p>
+                </form>
+
+                <form id="register-form" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+                    <h3 class="text-2xl font-semibold text-center text-gray-900 mb-6">Register</h3>
+                    
+                    <div>
+                        <label for="new-username" class="block text-gray-700 font-semibold mb-2">New Username (Email)</label>
+                        <input type="email" id="new-username" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter your new email" required>
+                    </div>
+
+                    <div>
+                        <label for="new-password" class="block text-gray-700 font-semibold mb-2">New Password</label>
+                        <input type="password" id="new-password" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Create new password" required>
+                    </div>
+
+                    <div>
+                        <label for="retype-password" class="block text-gray-700 font-semibold mb-2">Retype Password</label>
+                        <input type="password" id="retype-password" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Retype new password" required>
+                    </div>
+
+                    <button type="submit" class="w-full px-4 py-3 bg-yellow-500 text-gray-900 font-bold rounded-full shadow-lg hover:bg-yellow-600 transition-colors duration-300">
+                        Sign Up
+                    </button>
+
+                    <p class="text-center text-sm pt-2">
+                        Already have an account? 
+                        <a href="#" onclick="toggleForm(event, 'login')" class="text-gray-700 hover:text-yellow-500 hover:underline">Log In here</a>
+                    </p>
+                </form>
+
+            </div>
+        </section>
+
+    </main>
+
+    <div id="book-bike-modal" class="modal-backdrop hidden" onclick="closeBookModal(event)">
+        <div class="content-box w-full max-w-lg p-8 transform transition-all duration-300 scale-95" onclick="event.stopPropagation()">
+            <h3 class="text-3xl font-bold text-gray-900 mb-6 text-center">Book Your Bike 🏍️</h3>
+            <form id="booking-form" onsubmit="handleBooking(event)" class="space-y-4">
+                
+                <div>
+                    <label for="book-model" class="block text-gray-700 font-semibold mb-2">Model Name</label>
+                    <select id="book-model" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" required>
+                        <option value="" disabled selected>Select a Bike Model</option>
+                        </select>
+                </div>
+
+                <div>
+                    <label for="book-state" class="block text-gray-700 font-semibold mb-2">State Name</label>
+                    <select id="book-state" onchange="populateCities()" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" required>
+                        <option value="" disabled selected>Select State/UT</option>
+                        </select>
+                </div>
+                
+                <div>
+                    <label for="book-city" class="block text-gray-700 font-semibold mb-2">City Name</label>
+                    <select id="book-city" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" required>
+                        <option value="" disabled selected>Select City</option>
+                        </select>
+                </div>
+
+                <div>
+                    <label for="book-mobile" class="block text-gray-700 font-semibold mb-2">Mobile Number</label>
+                    <input type="tel" id="book-mobile" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="e.g., 9876543210" pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+                <div>
+                    <label for="book-payment" class="block text-gray-700 font-semibold mb-2">Payment Method</label>
+                    <select id="book-payment" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" required>
+                        <option value="" disabled selected>Select Payment Method</option>
+                        <option value="upi">UPI (Scan QR)</option>
+                        <option value="netbanking">Net Banking</option>
+                        <option value="cash">Cash Payment</option>
+                    </select>
+                </div>
+
+                <div id="payment-content" class="text-center p-4 bg-gray-100 rounded-lg hidden">
+                    </div>
+                
+                <button type="submit" class="w-full px-4 py-3 bg-yellow-500 text-gray-900 font-bold rounded-full shadow-lg hover:bg-yellow-600 transition-colors duration-300">
+                    Confirm Booking
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 bg-opacity-80 text-white text-center p-6 mt-8">
+        <p>&copy; 2025 Palabikes. All rights reserved. | <span class="text-yellow-400">Project by @simply_pala_</span></p>
+    </footer>
+
+    <script>
+        // *** SECURITY WARNING: Using localStorage for sensitive data (passwords) is NOT secure. 
+        // This method is only used here to provide the requested front-end functionality without a server/database. ***
+
+        const AUTH_STATE_KEY = 'palaBikesUser';
+        const SAVED_BIKES_KEY = 'palaBikesSaved';
+        const BOOKED_BIKE_KEY = 'palaBikesBooked';
+
+        // --- PRODUCT DATA - UPDATED FOR SAME FOLDER IMAGE PATHS ---
+        const BIKE_CATEGORIES = [
+            {
+                name: "Sports Bikes",
+                bikes: [
+                    { id: 1, name: "TVS Apache RR 310", title: "Race Ready", description: "Developed in partnership with BMW, this fully-faired machine offers track-focused performance, superb handling, and premium features.", imageUrl: "tvssrr310.webp" },
+                    { id: 2, name: "KTM RC 390", title: "Apex Predator", description: "A powerful and lightweight racer known for its aggressive styling and sharp acceleration, making it ideal for track days and sporty street riding.", imageUrl: "ktmrc390.webp" },
+                    { id: 3, name: "Yamaha YZF R15 V4", title: "Supersport DNA", description: "Bringing true supersport looks and technology to the 155cc segment with variable valve actuation (VVA) for balanced power delivery.", imageUrl: "yamahar15v4.webp" },
+                ]
+            },
+            {
+                name: "Cruiser Bikes",
+                bikes: [
+                    { id: 4, name: "Royal Enfield Meteor 350", title: "Classic Tourer", description: "A comfortable, highly refined cruiser built for effortless highway cruising, featuring a smooth, modern 350cc J-series engine.", imageUrl: "re_meteor350.webp" },
+                    { id: 5, name: "Bajaj Avenger Cruise 220", title: "Highway King", description: "One of India's most affordable and iconic cruisers, offering a low-slung, relaxed riding position and a smooth 220cc oil-cooled engine.", imageUrl: "bajajavengercruise_220.webp" },
+                    { id: 6, name: "Jawa Perak", title: "Bobber Stance", description: "A factory-custom bobber characterized by its unique single seat, matte black styling, and liquid-cooled engine for a distinctive look and ride.", imageUrl: "jawaperakk.avif" },
+                ]
+            },
+            {
+                name: "Off-Road Bikes",
+                bikes: [
+                    { id: 7, name: "Hero Xpulse 200 4V", title: "Trail Blazer", description: "An accessible and rugged adventure bike with long-travel suspension and ground clearance built specifically for tackling rough Indian terrain.", imageUrl: "heroxpulse.png" },
+                    { id: 8, name: "Royal Enfield Himalayan 450", title: "Mountain Explorer", description: "Designed for serious adventure touring, featuring a powerful new liquid-cooled engine and reliable long-distance comfort both on- and off-road.", imageUrl: "re_himalayann450.webp" },
+                    { id: 9, name: "KTM 390 Adventure", title: "Tarmac Tamer", description: "A technologically advanced, compact ADV bike with high-performance suspension and advanced rider electronics for serious touring capabilities.", imageUrl: "ktm390adventure.webp" },
+                ]
+            },
+            {
+                name: "Mid-Range Bikes",
+                bikes: [
+                    { id: 10, name: "TVS Apache RTR 160 4V", title: "Street Striker", description: "Known for its best-in-class power and race-derived tuning, this motorcycle is a highly popular, feature-rich daily commuter with sporty edge.", imageUrl: "tvsapachertr160_4v.webp" },
+                    { id: 11, name: "Bajaj Pulsar NS200", title: "Naked Sport", description: "A sharp-looking street fighter with a triple-spark DTS-i engine that delivers excellent performance and aggressive styling in the 200cc category.", imageUrl: "bajajpulsar_ns200.webp" },
+                    { id: 12, name: "Honda CB350", title: "Retro Refinement", description: "A classic-styled roadster built for city and light touring, featuring a large, smooth 350cc engine and a strong emphasis on quality and comfort.", imageUrl: "hondacb350.webp" },
+                ]
+            },
+            {
+                name: "Motor Scooters",
+                bikes: [
+                    { id: 13, name: "Honda Activa 125", title: "Reliable Commute", description: "India's most trusted scooter, offering smooth 125cc performance, excellent reliability, and a host of modern convenience features.", imageUrl: "hondaaactiva125.jpg" },
+                    { id: 14, name: "TVS Ntorq 125", title: "Connected Fun", description: "A sporty scooter targeted at youth, packed with performance, bold styling, and Bluetooth connectivity for navigation and call alerts.", imageUrl: "tvsntorq125.webp" },
+                    { id: 15, name: "Suzuki Access 125", title: "Family Favorite", description: "Highly popular for its light weight, refined engine, and excellent fuel efficiency, making it comfortable and easy to handle for all riders.", imageUrl: "suzukiaccess125.png" },
+                ]
+            },
+        ];
+
+        let currentCategoryIndex = 0; // Start at Sports Bikes
+
+        // Flatten all bikes into a single array for easy lookup (e.g., for saved bikes)
+        const ALL_BIKES = BIKE_CATEGORIES.flatMap(cat => cat.bikes);
+
+
+        // --- INDIAN CITIES AND STATES DATA (Fetched from Google Search) ---
+        const INDIAN_LOCATIONS = {
+            "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Tirupati"],
+            "Arunachal Pradesh": ["Itanagar"],
+            "Assam": ["Guwahati", "Dibrugarh"],
+            "Bihar": ["Patna", "Gaya"],
+            "Chhattisgarh": ["Raipur", "Bilaspur"],
+            "Goa": ["Panaji", "Margao"],
+            "Gujarat": ["Ahmedabad", "Surat", "Rajkot", "Vadodara"],
+            "Haryana": ["Faridabad", "Gurgaon", "Panipat"],
+            "Himachal Pradesh": ["Shimla", "Dharamshala"],
+            "Jharkhand": ["Ranchi", "Jamshedpur"],
+            "Karnataka": ["Bengaluru", "Mysore", "Mangalore"],
+            "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode"],
+            "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Jabalpur"],
+            "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik"],
+            "Manipur": ["Imphal"],
+            "Meghalaya": ["Shillong"],
+            "Mizoram": ["Aizawl"],
+            "Nagaland": ["Kohima"],
+            "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela"],
+            "Punjab": ["Amritsar", "Jalandhar", "Ludhiana"],
+            "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota"],
+            "Sikkim": ["Gangtok"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli"],
+            "Telangana": ["Hyderabad", "Warangal", "Karimnagar"],
+            "Tripura": ["Agartala"],
+            "Uttar Pradesh": ["Lucknow", "Noida", "Varanasi", "Kanpur", "Agra"],
+            "Uttarakhand": ["Dehradun", "Haridwar", "Rishikesh"],
+            "West Bengal": ["Kolkata", "Howrah", "Siliguri"],
+            "Delhi (NCT)": ["New Delhi", "Delhi"],
+            "Chandigarh (UT)": ["Chandigarh"]
+        };
+
+
+        // --- Core UI Update Functions ---
+
+        function getSavedBikes() {
+            try {
+                return JSON.parse(localStorage.getItem(SAVED_BIKES_KEY)) || [];
+            } catch (e) {
+                console.error("Error reading saved bikes from localStorage:", e);
+                return [];
+            }
+        }
+
+        function setSavedBikes(savedBikes) {
+            localStorage.setItem(SAVED_BIKES_KEY, JSON.stringify(savedBikes));
+        }
+
+        function isBikeSaved(bikeId) {
+            return getSavedBikes().includes(bikeId);
+        }
+
+        function toggleSaveBike(bikeId) {
+            const savedBikes = getSavedBikes();
+            const index = savedBikes.indexOf(bikeId);
+
+            if (index > -1) {
+                savedBikes.splice(index, 1); // Remove
+                showCustomAlert('Bike removed from saved list.', 'info');
+            } else {
+                savedBikes.push(bikeId); // Add
+                showCustomAlert('Bike added to saved list! 💖', 'success');
+            }
+
+            setSavedBikes(savedBikes);
+            renderProducts(); // Re-render carousel to update save icons
+            renderSavedBikes(); // Update saved bikes list
+        }
+
+        // Function to update the header navigation based on login status
+        function updateHeaderNav(isLoggedIn, username) {
+            const authNavLink = document.getElementById('auth-nav-link');
+            authNavLink.innerHTML = ''; // Clear existing content
+            
+            // Hide all user-specific content sections initially
+            ['saved-bikes', 'my-bike', 'help-support', 'view-profile'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            if (!isLoggedIn) {
+                // Display standard Login link
+                authNavLink.innerHTML = `
+                    <a href="#login" class="hover:text-yellow-400 transition-colors duration-300">Login</a>
+                `;
+                // Ensure login forms are visible if not logged in
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+            } else {
+                // Display Username with Dropdown Menu
+                const namePart = username.split('@')[0]; // Extract name before '@'
+                
+                authNavLink.innerHTML = `
+                    <div class="group relative inline-block text-left">
+                        <button type="button" class="py-2 px-3 font-bold text-yellow-400 hover:text-yellow-500 focus:outline-none">
+                            ${namePart} 
+                            <svg class="h-4 w-4 inline-block ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu hidden group-hover:block transition-all duration-300">
+                            <a href="#saved-bikes" onclick="showSection(event, 'saved-bikes')" class="dropdown-item">Saved Bikes</a>
+                            <a href="#" onclick="openBookModal(event)" class="dropdown-item">Book a Bike</a>
+                            <a href="#my-bike" onclick="showSection(event, 'my-bike')" class="dropdown-item">My Bike</a>
+                            <a href="#help-support" onclick="showSection(event, 'help-support')" class="dropdown-item">Help & Support</a>
+                            <a href="#view-profile" onclick="showSection(event, 'view-profile')" class="dropdown-item">View Profile</a>
+                            <a href="#" onclick="handleLogout(event)" class="dropdown-item hover:bg-red-600">Logout</a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // --- Product Carousel Logic ---
+
+        function renderProducts() {
+            const carouselElement = document.getElementById('product-carousel');
+            const category = BIKE_CATEGORIES[currentCategoryIndex];
+            const isFirst = currentCategoryIndex === 0;
+            const isLast = currentCategoryIndex === BIKE_CATEGORIES.length - 1;
+            const isLoggedIn = !!localStorage.getItem(AUTH_STATE_KEY); // Check login state
+
+            // Determine image source: if imageUrl is empty, use a dynamic placeholder
+            const getImageUrl = (bikeName, url) => {
+                // Uses the provided URL/filename
+                if (url.length > 0) {
+                    return url; 
+                } else {
+                    // Use a placeholder if the provided URL is empty
+                    return `https://placehold.co/400x250/1f2937/fde047?text=${bikeName.replace(/ /g, '+')}`;
+                }
+            };
+
+            // Function to generate the save button HTML
+            const getSaveButton = (bike) => {
+                if (!isLoggedIn) return ''; // Hide button if not logged in
+                const isSaved = isBikeSaved(bike.id);
+                const colorClass = isSaved ? 'text-red-500' : 'text-gray-400';
+                
+                return `
+                    <button class="absolute bottom-4 right-4 p-2 bg-white rounded-full shadow-md hover:scale-110 transition-transform" 
+                            onclick="event.stopPropagation(); toggleSaveBike(${bike.id})">
+                        <svg class="w-6 h-6 ${colorClass} hover:text-red-500" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            ${isSaved 
+                                ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>' // Checkmark for "saved" (simplified)
+                                : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>' // Bookmark icon
+                            }
+                        </svg>
+                    </button>
+                `;
+            };
+
+
+            // Generate the HTML content for the current category
+            carouselElement.innerHTML = `
+                <h3 class="text-3xl font-semibold text-gray-900 mb-8">${category.name}</h3>
+
+                <div class="flex items-center w-full justify-center space-x-4">
+                    
+                    <button class="arrow-button p-3 rounded-full bg-yellow-400 hover:bg-yellow-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                            onclick="moveCategory(-1)" 
+                            ${isFirst ? 'disabled' : ''}>
+                        <svg class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                        ${category.bikes.map(bike => `
+                            <div class="bg-white rounded-xl shadow-lg overflow-hidden relative transform hover:scale-105 transition-transform duration-300 border border-gray-200">
+                                <img src="${getImageUrl(bike.name, bike.imageUrl)}" alt="${bike.name}" class="w-full h-40 object-cover border-b-2 border-yellow-400">
+                                <div class="p-4">
+                                    <h4 class="text-xl font-bold text-gray-900 mb-1">${bike.name}</h4>
+                                    <p class="text-sm font-semibold text-yellow-600">${bike.title}</p>
+                                    <p class="mt-2 text-sm text-gray-600">${bike.description}</p>
+                                </div>
+                                ${getSaveButton(bike)}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button class="arrow-button p-3 rounded-full bg-yellow-400 hover:bg-yellow-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                            onclick="moveCategory(1)" 
+                            ${isLast ? 'disabled' : ''}>
+                        <svg class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Function to move to the next or previous category
+        function moveCategory(direction) {
+            const newIndex = currentCategoryIndex + direction;
+            if (newIndex >= 0 && newIndex < BIKE_CATEGORIES.length) {
+                currentCategoryIndex = newIndex;
+                renderProducts();
+                // Optionally scroll to the top of the products section after moving
+                document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // --- Saved Bikes Section Renderer ---
+
+        function renderSavedBikes() {
+            const container = document.getElementById('saved-bikes-container');
+            const savedBikeIds = getSavedBikes();
+            const savedBikes = ALL_BIKES.filter(bike => savedBikeIds.includes(bike.id));
+            const noMessage = document.getElementById('no-saved-bikes-message');
+
+            container.innerHTML = ''; // Clear previous content
+
+            if (savedBikes.length === 0) {
+                container.innerHTML = `<p class="col-span-full text-center text-xl text-gray-500">You haven't saved any bikes yet. Go explore!</p>`;
+                return;
+            }
+
+            savedBikes.forEach(bike => {
+                const isSaved = isBikeSaved(bike.id);
+                const colorClass = isSaved ? 'text-red-500' : 'text-gray-400';
+                
+                const card = `
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden relative border border-yellow-400">
+                        <img src="${bike.imageUrl}" alt="${bike.name}" class="w-full h-32 object-cover border-b-2 border-gray-200">
+                        <div class="p-4">
+                            <h4 class="text-xl font-bold text-gray-900 mb-1">${bike.name}</h4>
+                            <p class="text-sm font-semibold text-yellow-600">${bike.title}</p>
+                            <p class="mt-2 text-sm text-gray-600 line-clamp-2">${bike.description}</p>
+                        </div>
+                        <button class="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:scale-110 transition-transform" 
+                                onclick="toggleSaveBike(${bike.id})">
+                            <svg class="w-6 h-6 ${colorClass}" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+        
+        // --- Book A Bike Modal Logic ---
+
+        function openBookModal(event) {
+            if (event) event.preventDefault();
+            const modal = document.getElementById('book-bike-modal');
+            modal.classList.remove('hidden');
+            modal.querySelector('.content-box').classList.remove('scale-95'); // Animation effect
+            
+            populateBookingModels();
+            populateStates();
+        }
+
+        function closeBookModal(event) {
+            if (event.target === document.getElementById('book-bike-modal')) {
+                document.getElementById('book-bike-modal').classList.add('hidden');
+                document.getElementById('book-bike-modal').querySelector('.content-box').classList.add('scale-95');
+                document.getElementById('payment-content').classList.add('hidden'); // Hide payment content on close
+            }
+        }
+
+        function populateBookingModels() {
+            const select = document.getElementById('book-model');
+            select.innerHTML = '<option value="" disabled selected>Select a Bike Model</option>';
+            ALL_BIKES.forEach(bike => {
+                const option = document.createElement('option');
+                option.value = bike.name;
+                option.textContent = bike.name;
+                select.appendChild(option);
+            });
+        }
+
+        function populateStates() {
+            const select = document.getElementById('book-state');
+            select.innerHTML = '<option value="" disabled selected>Select State/UT</option>';
+            Object.keys(INDIAN_LOCATIONS).sort().forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                select.appendChild(option);
+            });
+            // Also ensure city dropdown is reset
+            document.getElementById('book-city').innerHTML = '<option value="" disabled selected>Select City</option>';
+        }
+
+        function populateCities() {
+            const stateSelect = document.getElementById('book-state');
+            const citySelect = document.getElementById('book-city');
+            const selectedState = stateSelect.value;
+            
+            citySelect.innerHTML = '<option value="" disabled selected>Select City</option>';
+            
+            if (selectedState && INDIAN_LOCATIONS[selectedState]) {
+                INDIAN_LOCATIONS[selectedState].sort().forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+
+        function handleBooking(event) {
+            event.preventDefault();
+            const model = document.getElementById('book-model').value;
+            const state = document.getElementById('book-state').value;
+            const city = document.getElementById('book-city').value;
+            const mobile = document.getElementById('book-mobile').value;
+            const payment = document.getElementById('book-payment').value;
+            const paymentContent = document.getElementById('payment-content');
+
+            // Find the bike object for later use in My Bike section
+            const bikeDetails = ALL_BIKES.find(b => b.name === model);
+
+            paymentContent.classList.remove('hidden');
+            paymentContent.innerHTML = ''; // Clear previous content
+
+            if (payment === 'upi') {
+                paymentContent.innerHTML = `
+                    <p class="text-lg font-semibold text-gray-900 mb-3">Scan for UPI Payment</p>
+                    <img src="https://placehold.co/150x150/1f2937/fde047?text=UPI+QR+Code" alt="UPI QR Code Placeholder" class="mx-auto border border-gray-300 p-2">
+                    <p class="text-sm mt-3 text-gray-600">Scan this code with your favorite UPI app (GPay, PhonePe, etc.) to complete your booking.</p>
+                    <button type="button" onclick="finalizeBooking('${model}', '${city}')" class="mt-4 px-6 py-2 bg-green-500 text-white font-bold rounded-full hover:bg-green-600 transition-colors">
+                        Payment Successful (Simulated)
+                    </button>
+                `;
+            } else if (payment === 'netbanking') {
+                // Redirect to Razorpay (Net Banking)
+                const razorpayUrl = 'https://razorpay.com/';
+                paymentContent.innerHTML = `<p class="text-lg text-yellow-500 font-semibold mb-3">Redirecting to Payment Gateway...</p>`;
+                
+                // Simulate redirect after a short delay
+                setTimeout(() => {
+                    window.open(razorpayUrl, '_blank');
+                    showCustomAlert('Redirected to Net Banking Gateway. Click "Payment Successful" once done.', 'info');
+                    paymentContent.innerHTML = `
+                        <p class="text-sm mt-3 text-gray-600">A new tab should have opened for Net Banking. Complete the payment there.</p>
+                        <button type="button" onclick="finalizeBooking('${model}', '${city}')" class="mt-4 px-6 py-2 bg-green-500 text-white font-bold rounded-full hover:bg-green-600 transition-colors">
+                            Payment Successful (Simulated)
+                        </button>
+                    `;
+                }, 1000);
+
+            } else if (payment === 'cash') {
+                // Cash Payment Warning
+                paymentContent.innerHTML = `
+                    <div class="border border-red-400 bg-red-50 p-4 rounded-lg text-red-700">
+                        <p class="font-bold text-lg mb-2">⚠️ Cash Payment Warning</p>
+                        <p class="text-sm">Cash payments require full amount to be paid at the time of delivery. A representative will call you on ${mobile} to confirm the booking and verify your details.</p>
+                    </div>
+                    <button type="button" onclick="finalizeBooking('${model}', '${city}', true)" class="mt-4 px-6 py-2 bg-yellow-500 text-gray-900 font-bold rounded-full hover:bg-yellow-600 transition-colors">
+                        Confirm Cash Booking
+                    </button>
+                `;
+            }
+        }
+        
+        function finalizeBooking(modelName, city, isCash = false) {
+            const bikeDetails = ALL_BIKES.find(b => b.name === modelName);
+            const user = JSON.parse(localStorage.getItem(AUTH_STATE_KEY));
+
+            // Save the booked bike details to local storage
+            const bookingData = {
+                model: modelName,
+                city: city,
+                username: user.username,
+                date: new Date().toLocaleDateString(),
+                status: isCash ? 'Pending Confirmation (Cash)' : 'Confirmed (Paid)',
+                imageUrl: bikeDetails.imageUrl
+            };
+            localStorage.setItem(BOOKED_BIKE_KEY, JSON.stringify(bookingData));
+
+            document.getElementById('book-bike-modal').classList.add('hidden');
+            showCustomAlert('Booking Confirmed! Check "My Bike" for details.', 'success');
+            
+            // Navigate to My Bike section
+            showSection(null, 'my-bike');
+        }
+
+        // --- My Bike Section Renderer ---
+        function renderMyBike() {
+            const container = document.getElementById('my-bike-details');
+            const bookedBike = JSON.parse(localStorage.getItem(BOOKED_BIKE_KEY));
+            
+            container.innerHTML = '';
+
+            if (!bookedBike) {
+                container.innerHTML = `
+                    <h4 class="text-2xl font-bold text-gray-900 mb-4">You have no bike booked yet!</h4>
+                    <p class="text-lg text-gray-700">First, book a bike bro or sis! 😉</p>
+                    <button onclick="openBookModal(null)" class="mt-4 px-6 py-2 bg-yellow-400 text-gray-900 font-bold rounded-full hover:bg-yellow-500 transition-colors">Book Now</button>
+                `;
+            } else {
+                const bikeDetails = ALL_BIKES.find(b => b.name === bookedBike.model);
+                container.innerHTML = `
+                    <h4 class="text-2xl font-bold text-gray-900 mb-4">🎉 Your Booking Details 🎉</h4>
+                    <img src="${bikeDetails.imageUrl}" alt="${bookedBike.model}" class="mx-auto w-full max-w-xs h-40 object-cover rounded-lg shadow-md mb-4">
+                    <p class="text-xl font-bold text-yellow-600">${bookedBike.model}</p>
+                    <p class="text-md text-gray-700 mt-2">Delivery Location: <strong>${bookedBike.city}</strong></p>
+                    <p class="text-md text-gray-700">Booking Date: <strong>${bookedBike.date}</strong></p>
+                    <p class="text-md text-gray-700">Status: <strong class="${bookedBike.status.includes('Confirmed') ? 'text-green-600' : 'text-orange-500'}">${bookedBike.status}</strong></p>
+                `;
+            }
+        }
+        
+        // --- View Profile Renderer ---
+        function renderViewProfile() {
+            const user = JSON.parse(localStorage.getItem(AUTH_STATE_KEY));
+            if (user) {
+                document.getElementById('profile-username').textContent = user.username;
+            } else {
+                document.getElementById('profile-username').textContent = 'N/A';
+            }
+        }
+
+        // --- General Section Toggler ---
+        function showSection(event, sectionId) {
+            if (event) event.preventDefault();
+
+            // Hide all sections that are part of the main content flow
+            document.querySelectorAll('main section').forEach(section => {
+                // Keep 'home', 'products', 'about', and 'login' visible if they're not the target
+                if (['home', 'products', 'about', 'login'].includes(section.id)) return;
+                section.classList.add('hidden');
+            });
+            
+            // Show the target section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // Specific content rendering based on section
+            if (sectionId === 'saved-bikes') {
+                renderSavedBikes();
+            } else if (sectionId === 'my-bike') {
+                renderMyBike();
+            } else if (sectionId === 'view-profile') {
+                renderViewProfile();
+            }
+        }
+
+        // --- Authentication Logic (Rest of the code remains the same) ---
+
+        // Checks local storage on page load and updates UI
+        function checkAuthState() {
+            const userData = localStorage.getItem(AUTH_STATE_KEY);
+            if (userData) {
+                const user = JSON.parse(userData);
+                updateHeaderNav(true, user.username);
+                // Hide login form on load if logged in
+                document.getElementById('login').classList.add('hidden'); 
+            } else {
+                updateHeaderNav(false, null);
+                document.getElementById('login').classList.remove('hidden'); 
+            }
+        }
+        
+        // Handles Log In attempt
+        function handleLogin(event) {
+            event.preventDefault(); 
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // --- Placeholder Login Check ---
+            const storedUser = localStorage.getItem(AUTH_STATE_KEY);
+            if (storedUser) {
+                const user = JSON.parse(storedUser);
+                // Check if the input credentials match the stored user
+                if (user.username === username && user.password === password) {
+                    localStorage.setItem(AUTH_STATE_KEY, JSON.stringify({ username, password })); // 'Log in'
+                    updateHeaderNav(true, username);
+                    showCustomAlert(`Welcome back, ${username.split('@')[0]}!`, 'success');
+                    
+                    document.getElementById('login').classList.add('hidden'); // Hide the whole login section
+                    setTimeout(() => {
+                        window.location.href = '#home'; 
+                    }, 1000);
+                    return;
+                }
+            }
+            
+            showCustomAlert('Error: Invalid credentials or account not registered.', 'error');
+            // --- End Placeholder Check ---
+        }
+
+        // Handles Sign Up attempt
+        function handleSignup(event) {
+            event.preventDefault(); 
+
+            const username = document.getElementById('new-username').value;
+            const password = document.getElementById('new-password').value;
+            const retype = document.getElementById('retype-password').value;
+
+            if (password !== retype) {
+                showCustomAlert('Error: Passwords do not match!', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showCustomAlert('Error: Password must be at least 6 characters long.', 'error');
+                return;
+            }
+            
+            // --- Placeholder Registration & Auto-Login ---
+            localStorage.setItem(AUTH_STATE_KEY, JSON.stringify({ username, password }));
+            
+            updateHeaderNav(true, username);
+            
+            showCustomAlert(`Success! Account created for ${username.split('@')[0]} and logged in.`, 'success');
+            
+            document.getElementById('login').classList.add('hidden'); // Hide the whole login section
+            document.getElementById('register-form').classList.add('hidden'); // Hide only the form for a moment
+
+            setTimeout(() => {
+                window.location.href = '#home'; 
+            }, 1000);
+            // --- End Placeholder Registration ---
+        }
+        
+        // Handles Logout action
+        function handleLogout(event) {
+            if (event) event.preventDefault();
+            localStorage.removeItem(AUTH_STATE_KEY);
+            
+            // Do not clear SAVED_BIKES_KEY or BOOKED_BIKE_KEY so they persist for next login
+            
+            updateHeaderNav(false, null);
+            showCustomAlert('You have been successfully logged out.', 'success');
+            
+            // Show the login section again
+            document.getElementById('login').classList.remove('hidden');
+            // Navigate to home section
+            window.location.href = '#home'; 
+        }
+
+        // --- UI Control Functions ---
+
+        // Function to toggle between login and registration forms
+        function toggleForm(event, formType) {
+            // Prevent the default anchor link action to stop the page from jumping to the top
+            if (event) event.preventDefault(); 
+            
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            
+            // Clear any previous messages when switching forms
+            document.getElementById('login-message').textContent = '';
+
+            if (formType === 'register') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+            } else {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            }
+        }
+        
+        // Custom message box instead of alert()
+        function showCustomAlert(message, type = 'info') {
+            const messageBox = document.getElementById('login-message');
+            messageBox.classList.remove('text-red-500', 'text-green-600', 'text-gray-500');
+            
+            if (type === 'success') {
+                 messageBox.classList.add('text-green-600');
+            } else if (type === 'error') {
+                 messageBox.classList.add('text-red-500');
+            } else { // 'info'
+                 messageBox.classList.add('text-gray-500');
+            }
+
+            messageBox.textContent = message;
+            
+            setTimeout(() => {
+                messageBox.textContent = '';
+            }, 3000);
+        }
+
+        // --- Initialization ---
+        // Expose functions globally for use in HTML onclick handlers
+        window.moveCategory = moveCategory;
+        window.renderProducts = renderProducts;
+        window.checkAuthState = checkAuthState;
+        window.handleLogin = handleLogin;
+        window.handleSignup = handleSignup;
+        window.handleLogout = handleLogout;
+        window.toggleForm = toggleForm;
+        window.showCustomAlert = showCustomAlert;
+        window.toggleSaveBike = toggleSaveBike;
+        window.showSection = showSection;
+        window.openBookModal = openBookModal;
+        window.closeBookModal = closeBookModal;
+        window.populateCities = populateCities;
+        window.handleBooking = handleBooking;
+        window.finalizeBooking = finalizeBooking;
+    </script>
+</body>
+</html>
